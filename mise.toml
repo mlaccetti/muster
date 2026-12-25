@@ -1,9 +1,15 @@
 [tools]
 go = "1.24"
-golangci-lint = "latest"
-gofumpt = "latest"
-goreleaser = "latest"
-just = "latest"
+golangci-lint = "2.16.0"
+gofumpt = "0.12.0"
+goreleaser = "2.20.7"
+just = "1.60.0"
+lefthook = "2.1.17"
+actionlint = "1.7.12"
 
 [env]
 _.path = ["./bin"]
+
+# Installs the git hooks (lefthook.yml) whenever you enter the repo with mise.
+[hooks]
+enter = "lefthook install >/dev/null 2>&1 || true"

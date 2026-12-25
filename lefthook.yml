@@ -1,0 +1,53 @@
+# Git hooks, installed automatically by mise's enter hook (mise.toml). Each job
+# runs only when a changed file matches its glob and gets only those files. Tool
+# versions come from mise.toml, the same pins CI uses.
+#
+# Glob syntax: lefthook's default matcher lets `*` cross `/`, so `*.go` matches
+# every .go file in the tree.
+
+pre-commit:
+  piped: true
+  jobs:
+    # The checks below read the working tree, so it must match the index for the
+    # files being checked.
+    - name: staged-matches-worktree
+      glob:
+        - "*.go"
+        - "{go.mod,go.sum,.golangci.yml}"
+      run: >-
+        git diff --quiet -- {staged_files} || {
+        echo "Stage or stash the remaining changes in these files before committing:" >&2;
+        git diff --name-only -- {staged_files} >&2; exit 1; }
+
+    - group:
+        parallel: true
+        jobs:
+          - name: gofumpt
+            glob: "*.go"
+            run: ./scripts/check-fmt.sh {staged_files}
+
+          - name: check-no-sleep
+            glob: "*.go"
+            run: ./scripts/check-no-sleep.sh {staged_files}
+
+          - name: golangci-lint
+            glob:
+              - "*.go"
+              - "{go.mod,go.sum,.golangci.yml}"
+            run: ./scripts/quality/go-packages.sh lint {staged_files}
+
+pre-push:
+  parallel: true
+  jobs:
+    # Changed packages plus every package that imports them; go.mod/go.sum
+    # changes run the whole module. Same flags as CI (`just test`).
+    - name: go-test
+      glob:
+        - "*.go"
+        - "{go.mod,go.sum}"
+        - "{cmd,internal,kit}/*"
+      run: ./scripts/quality/go-packages.sh test {push_files}
+
+    - name: actionlint
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {push_files}

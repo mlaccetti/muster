@@ -34,6 +34,8 @@ mise trust && mise install
 just check
 ```
 
+Git hooks ([lefthook.yml](lefthook.yml)) install automatically: mise's enter hook runs `lefthook install` when you enter the repo in a shell with `mise activate`. Without mise activation, run `mise exec -- lefthook install` once. Pre-commit runs gofumpt (check only), check-no-sleep and golangci-lint on the staged Go files' packages; pre-push runs `go test -race` on the changed packages and their importers, and actionlint on changed workflows. `just fmt` fixes formatting; `just check` (and CI) only checks it.
+
 ## Projections
 
 - [Claude Code](docs/projections/claude.md)

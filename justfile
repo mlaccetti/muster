@@ -1,8 +1,12 @@
 default:
     @just --list
 
+# Rewrites Go files in place. CI and `just check` use fmt-check, which fails instead.
 fmt:
     gofumpt -w .
+
+fmt-check:
+    ./scripts/check-fmt.sh
 
 lint:
     golangci-lint run ./...
@@ -23,7 +27,7 @@ run *args:
 install:
     go install ./cmd/muster
 
-check: fmt lint check-no-sleep test
+check: fmt-check lint check-no-sleep test
 
 release-dry:
     goreleaser release --snapshot --clean
