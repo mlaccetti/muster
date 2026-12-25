@@ -24,11 +24,9 @@ jobs:
         run: |
           go list -m -json "github.com/mlaccetti/muster@${GITHUB_REF_NAME}"
 
+      # goreleaser comes from mise.toml's pin (installed by mise-action above).
       - name: GoReleaser
-        uses: goreleaser/goreleaser-action@v6
-        with:
-          version: "~> v2"
-          args: release --clean
+        run: goreleaser release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
