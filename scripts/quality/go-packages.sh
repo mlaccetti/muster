@@ -71,11 +71,13 @@ case "$mode" in
     if [ "$all" = false ]; then
       changed="$(go list "${pkgs[@]}")"
       # Add every package whose (test) dependencies include a changed package.
-      rdeps="$(go list -test -f '{{.ImportPath}} {{join .Deps " "}}' ./... |
+      # Test variants (in-package and external _test packages) are mapped back to
+      # the package under test via ForTest; the generated .test main loses its suffix.
+      rdeps="$(go list -test -f '{{if .ForTest}}{{.ForTest}}{{else}}{{.ImportPath}}{{end}} {{join .Deps " "}}' ./... |
         awk -v changed="$changed" '
           BEGIN { n = split(changed, c, "\n"); for (i = 1; i <= n; i++) want[c[i]] = 1 }
-          { p = $1; sub(/ \[.*$/, "", p); sub(/\.test$/, "", p)
-            for (i = 1; i <= NF; i++) if ($i in want) { print p; break } }')"
+          { p = $1; sub(/\.test$/, "", p)
+            for (i = 2; i <= NF; i++) if ($i in want) { print p; break } }')"
       # shellcheck disable=SC2207 # import paths contain no spaces
       pkgs=($(printf '%s\n' "$changed" "$rdeps" | sed '/^$/d' | sort -u))
     fi
