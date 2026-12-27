@@ -4,7 +4,7 @@ golangci-lint = "2.16.0"
 gofumpt = "0.12.0"
 goreleaser = "2.20.7"
 just = "1.60.0"
-lefthook = "2.1.17"
+lefthook = "2.3.2"
 actionlint = "1.7.12"
 
 [env]

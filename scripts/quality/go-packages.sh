@@ -13,6 +13,13 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+# git runs hooks with GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE and similar set. A
+# test that builds a fixture repo (git init, git config, git commit) would act
+# on this repository instead of its temp dir, so nothing below sees any GIT_*.
+for var in $(compgen -e); do
+  case "$var" in GIT_*) unset "$var" ;; esac
+done
+
 mode="${1:?usage: go-packages.sh lint|test FILE...}"
 shift
 
